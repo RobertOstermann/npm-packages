@@ -1,22 +1,33 @@
 {
   "version": "2.0.0",
   "tasks": [
-    /* eslint-config */
+    /* All packages */
     {
-      "label": "eslint-config - barrelize",
+      "label": "build all",
       "type": "shell",
-      "command": "npm run codegen:barrel --workspace @ostermann/eslint-config",
-      "problemMatcher": [],
+      "command": "npm run build",
+      "problemMatcher": ["$tsc"],
       "presentation": {
         "panel": "dedicated",
         "close": false
       }
     },
     {
+      "label": "test",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "close": false
+      }
+    },
+    /* eslint-config */
+    {
       "label": "eslint-config - build",
       "type": "shell",
       "command": "npm run build --workspace @ostermann/eslint-config",
-      "problemMatcher": [],
+      "problemMatcher": ["$tsc"],
       "presentation": {
         "panel": "dedicated",
         "close": false
@@ -27,13 +38,12 @@
       "label": "prettier-config - build",
       "type": "shell",
       "command": "npm run build --workspace @ostermann/prettier-config",
-      "problemMatcher": [],
+      "problemMatcher": ["$tsc"],
       "presentation": {
         "panel": "dedicated",
         "close": false
       }
     }
-    /* Other */
   ],
   "inputs": []
 }

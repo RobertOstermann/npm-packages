@@ -1,26 +1,40 @@
-# Prettier Configuration
+# @ostermann/prettier-config
 
-This is a group of shareable Prettier configurations.
+Shareable Prettier configs.
 
-## Usage
+## Configs
 
-### Install the npm package in your repository
+| Config      | Import from                              | Use for                                               |
+| ----------- | ---------------------------------------- | ----------------------------------------------------- |
+| Base        | `@ostermann/prettier-config`             | Every project                                         |
+| Tailwind v4 | `@ostermann/prettier-config/tailwind`    | Tailwind CSS v4. Expects `./src/styles/tailwind.css`. |
+| Tailwind v3 | `@ostermann/prettier-config/tailwind-v3` | Tailwind CSS v3. Expects `./tailwind.config.js`.      |
+
+The base config:
+
+- sets `printWidth: 80` and `tabWidth: 2` (other options use Prettier's
+  defaults)
+- sorts `package.json` files (`prettier-plugin-packagejson`)
+- skips lock files and `.github/CODEOWNERS` (`prettier-plugin-ignored`)
+
+The Tailwind configs add `prettier-plugin-tailwindcss`, which sorts classes
+in `class`, `className` and `tw` attributes and in `classnames()`, `clsx()`,
+`cn()`, `cva()` and `tv()` calls.
+
+## Install
 
 ```bash
 npm install --save-dev --save-exact @ostermann/prettier-config
 ```
 
-### Install dependencies in your repository
-
-These should be installed automatically with the package installation,
-but it is useful to have `prettier` and `prettier-plugin-tailwindcss`
-installed to allow for overriding the configuration.
+npm installs `prettier` and the base config's plugins automatically. For a
+Tailwind config, also install the Tailwind plugin:
 
 ```bash
-npm install --save-dev prettier prettier-plugin-tailwindcss
+npm install --save-dev prettier-plugin-tailwindcss
 ```
 
-### Use the base config
+## Usage
 
 In your project's `package.json`:
 
@@ -30,30 +44,47 @@ In your project's `package.json`:
 }
 ```
 
-Or using a specific configuration:
+Or with a Tailwind config:
 
 ```json
 {
-  "prettier": "@ostermann/prettier-config/frontend"
+  "prettier": "@ostermann/prettier-config/tailwind"
 }
 ```
 
-### Override the base config in your own project
+### Override options
 
-If you want to extend or override the base config, create a `prettier.config.js` file in your project:
+Create `prettier.config.js` and spread the shared config:
 
 ```js
 // prettier.config.js
-import baseConfig from "@ostermann/prettier-config";
+import tailwindConfig from "@ostermann/prettier-config/tailwind";
 
 export default {
-  ...baseConfig,
-  // Your overrides here
+  ...tailwindConfig,
   printWidth: 100,
+  tailwindStylesheet: "./src/app.css",
 };
 ```
 
-> **Note:** If you use a `prettier.config.js` file with `import`, your project must have `"type": "module"` in its `package.json`.
+### Add a plugin
+
+Setting `plugins` replaces the shared list, so spread the shared plugins into
+yours. With a Tailwind config, put your plugin first:
+`prettier-plugin-tailwindcss` must be the last plugin.
+
+```js
+// prettier.config.js
+import tailwindConfig from "@ostermann/prettier-config/tailwind";
+
+export default {
+  ...tailwindConfig,
+  plugins: ["prettier-plugin-organize-imports", ...tailwindConfig.plugins],
+};
+```
+
+> **Note:** `prettier.config.js` with `import` needs `"type": "module"` in
+> your `package.json`. Otherwise, name the file `prettier.config.mjs`.
 
 ---
 
@@ -61,28 +92,26 @@ export default {
 
 ### Get started
 
-1. Install dependencies
+From the repository root:
 
 ```bash
-npm install --workspace @ostermann/prettier-config
+npm install    # also builds both packages
+npm test
 ```
 
-2. Build the project
+`npm run build --workspace @ostermann/prettier-config` rebuilds only this
+package.
 
-```bash
-npm run build --workspace @ostermann/prettier-config
-```
+### Add or change a config
 
-### Creating or updating a config
-
-1. Create or update the prettier configuration
-2. Update the version in [package.json](./package.json)
-3. Update the [CHANGELOG](./CHANGELOG.md)
-4. Run the build
-5. Deploy the package with `npm run publish-prettier-config`
+1. Edit or add a file in [src](./src). For a new file, add a subpath to
+   `exports` in [package.json](./package.json).
+2. Bump the version in [package.json](./package.json) and add an entry to
+   the [CHANGELOG](./CHANGELOG.md).
+3. Release it: see [Publish](../../README.md#publish).
 
 ---
 
-## External Links
+## External links
 
-- [Prettier](https://prettier.io/docs/sharing-configurations)
+- [Prettier: sharing configurations](https://prettier.io/docs/sharing-configurations)

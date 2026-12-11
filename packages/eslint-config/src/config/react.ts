@@ -1,60 +1,68 @@
+import eslintReact from "@eslint-react/eslint-plugin";
+import stylistic from "@stylistic/eslint-plugin";
 import tanstackQueryPlugin from "@tanstack/eslint-plugin-query";
 import type { ESLint, Linter } from "eslint";
 import { defineConfig } from "eslint/config";
-import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 
-import { baseConfig } from "./base.js";
+import { ostermannPlugin } from "../plugin/plugin.js";
+import { commonIgnores, tsFiles } from "../utilities/utilities.js";
+
+// Rules that both @eslint-react and eslint-plugin-react-hooks provide.
+// eslint-plugin-react-hooks (the React Compiler's own rules) owns them, so
+// turn off the @eslint-react copies.
+const duplicateHookRules = Object.fromEntries(
+  Object.keys(
+    eslintReact.configs["disable-conflict-eslint-plugin-react-hooks"].rules ??
+      {},
+  ).map((rule) => [rule.replace(/^react-hooks\//, "@eslint-react/"), "off"]),
+) as Linter.RulesRecord;
 
 /**
- * ### Base ESLint Configuration
+ * ### React ESLint configuration
  *
- * This configuration configures ESLint for use in a React project.
+ * Add-on for React projects:
  *
- * This eslint config works well with a route alias setup in the `tsconfig.json` file.
+ * - `@eslint-react/eslint-plugin` recommended rules for components and JSX
+ * - `eslint-plugin-react-hooks` recommended rules, including the React
+ *   Compiler rules (`purity`, `refs`, `set-state-in-effect`, and others)
+ * - TanStack Query rules
+ * - JSX style: explicit boolean values, self-closing tags, no needless
+ *   curly braces
  *
- * ```json
- * {
- *   "compilerOptions": {
- *     "paths": {
- *       "@/*": ["./src/*"]
- *     },
- *   }
- * }
- * ```
+ * Use it together with `baseConfig`. Expects shadcn components in
+ * `src/components/shadcn`, which are exempt from file-naming rules.
  *
- * This eslint config expects shadcn components to be in the `src/components/shadcn` directory.
+ * Requires `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks`,
+ * `@stylistic/eslint-plugin` and `@tanstack/eslint-plugin-query`.
  *
  * ### Usage
- * Create an `eslint.config.js` file in your project:
  *
  * ```js
+ * // eslint.config.js
  * import { defineConfig } from "eslint/config";
  *
- * import { react } from "@ostermann/eslint-config";
+ * import { baseConfig } from "@ostermann/eslint-config";
+ * import { reactConfig } from "@ostermann/eslint-config/react";
  *
  * export default defineConfig({
- *   extends: [react],
+ *   extends: [baseConfig, reactConfig],
  * });
  * ```
  */
 export const reactConfig = defineConfig([
-  baseConfig,
+  commonIgnores,
   // Rules for all ts files
   {
-    files: ["**/*.ts", "**/*.tsx"],
-    plugins: {
-      "@tanstack/query": tanstackQueryPlugin as unknown as ESLint.Plugin,
-      "react-hooks": reactHooksPlugin as unknown as ESLint.Plugin,
-    },
+    files: tsFiles,
     extends: [
-      reactPlugin.configs.flat.recommended as Linter.Config,
-      reactPlugin.configs.flat["jsx-runtime"] as Linter.Config,
+      eslintReact.configs["recommended-typescript"] as Linter.Config,
+      reactHooksPlugin.configs.flat.recommended as Linter.Config,
     ],
-    settings: {
-      react: {
-        version: "detect",
-      },
+    plugins: {
+      "@ostermann": ostermannPlugin,
+      "@stylistic": stylistic as ESLint.Plugin,
+      "@tanstack/query": tanstackQueryPlugin as unknown as ESLint.Plugin,
     },
     languageOptions: {
       parserOptions: {
@@ -64,28 +72,23 @@ export const reactConfig = defineConfig([
       },
     },
     rules: {
+      ...duplicateHookRules,
+      // @eslint-react
+      // Replaced by @ostermann/no-children-prop, which allows render functions.
+      "@eslint-react/jsx-no-children-prop": "off",
+      // @ostermann
+      "@ostermann/jsx-boolean-value": "error",
+      "@ostermann/no-children-prop": "error",
+      // @stylistic
+      "@stylistic/jsx-curly-brace-presence": "error",
+      "@stylistic/jsx-self-closing-comp": "error",
       // @tanstack
       "@tanstack/query/exhaustive-deps": "error",
       "@tanstack/query/no-rest-destructuring": "error",
       "@tanstack/query/no-unstable-deps": "error",
       "@tanstack/query/stable-query-client": "error",
-      // react
-      "react/display-name": "off",
-      "react/jsx-boolean-value": [
-        "error",
-        "always",
-        { assumeUndefinedIsFalse: false },
-      ],
-      "react/jsx-curly-brace-presence": "error",
-      "react/jsx-uses-react": "error",
-      "react/no-children-prop": ["error", { allowFunctions: true }],
-      "react/no-unescaped-entities": "off",
-      "react/react-in-jsx-scope": "off",
-      "react/self-closing-comp": "error",
       // react-hooks
       "react-hooks/exhaustive-deps": "error",
-      "react-hooks/rules-of-hooks": "error",
-      "react-hooks/react-compiler": "off",
     },
   },
   // Disable filename conventions

@@ -15,7 +15,7 @@ import type { Config } from "prettier";
  *
  * ### Customization
  * If you need to override any options,
- * create a `prettier.config.js` file in your project and spread the frontend config:
+ * create a `prettier.config.js` file in your project and spread this config:
  *
  * ```js
  * // prettier.config.js

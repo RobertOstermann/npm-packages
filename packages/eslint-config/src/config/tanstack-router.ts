@@ -1,32 +1,38 @@
-/* eslint-disable no-useless-escape */
 import tanstackRouterPlugin from "@tanstack/eslint-plugin-router";
 import type { ESLint } from "eslint";
 import { defineConfig } from "eslint/config";
+import checkFilePlugin from "eslint-plugin-check-file";
 import reactRefresh from "eslint-plugin-react-refresh";
 import simpleImportSortPlugin from "eslint-plugin-simple-import-sort";
 
-import { commonIgnores } from "../utilities/utilities.js";
+import {
+  commonIgnores,
+  filenameErrorMessage,
+  jsTsFiles,
+  tsFiles,
+} from "../utilities/utilities.js";
 
 /**
- * ### TanStack Router ESLint Configuration
+ * ### TanStack Router ESLint configuration
  *
- * This configuration configures ESLint for use in project
- * with a TanStack Router setup.
+ * Add-on for projects that use TanStack Router with file-based routing:
+ * route property order, route file and folder naming, React Refresh
+ * checks for route files, and an import order that groups router imports.
  *
- * This eslint config expects a specific routes directory in
- * the `tanstackRouter` plugin in `vite.config.ts` to work correctly.
+ * Expects routes in `src/router/routes`, set in the TanStack Router Vite
+ * plugin:
  *
  * ```js
  * // vite.config.ts
  * plugins: [
-      tanstackRouter({
-        target: "react",
-        routesDirectory: "./src/router/routes",
-      }),
-    ]
+ *   tanstackRouter({
+ *     target: "react",
+ *     routesDirectory: "./src/router/routes",
+ *   }),
+ * ];
  * ```
  *
- * This eslint config works well with a route alias setup in the `tsconfig.json` file.
+ * Works best with these path aliases in `tsconfig.json`:
  *
  * ```json
  * {
@@ -34,21 +40,26 @@ import { commonIgnores } from "../utilities/utilities.js";
  *     "paths": {
  *       "@routes/*": ["./src/router/routes/{-$locale}/*"],
  *       "@/*": ["./src/*"]
- *     },
+ *     }
  *   }
  * }
  * ```
  *
+ * Use it together with `baseConfig` (and usually `reactConfig`). Requires
+ * `@tanstack/eslint-plugin-router` and `eslint-plugin-react-refresh`.
+ *
  * ### Usage
- * Create an `eslint.config.js` file in your project:
  *
  * ```js
+ * // eslint.config.js
  * import { defineConfig } from "eslint/config";
  *
- * import { baseConfig, tanstackRouterConfig } from "@ostermann/eslint-config";
+ * import { baseConfig } from "@ostermann/eslint-config";
+ * import { reactConfig } from "@ostermann/eslint-config/react";
+ * import { tanstackRouterConfig } from "@ostermann/eslint-config/tanstack-router";
  *
  * export default defineConfig({
- *   extends: [baseConfig, tanstackRouterConfig],
+ *   extends: [baseConfig, reactConfig, tanstackRouterConfig],
  * });
  * ```
  */
@@ -56,7 +67,7 @@ export const tanstackRouterConfig = defineConfig([
   commonIgnores,
   // Rules for all js/ts files
   {
-    files: ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
+    files: jsTsFiles,
     plugins: {
       "simple-import-sort": simpleImportSortPlugin,
     },
@@ -88,23 +99,9 @@ export const tanstackRouterConfig = defineConfig([
   },
   // Rules for all ts files
   {
-    files: ["**/*.ts", "**/*.tsx"],
+    files: tsFiles,
     plugins: {
       "@tanstack/router": tanstackRouterPlugin as unknown as ESLint.Plugin,
-    },
-    settings: {
-      react: {
-        version: "detect",
-      },
-    },
-    languageOptions: {
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-        ecmaFeatures: {
-          jsx: true,
-        },
-      },
     },
     rules: {
       // @tanstack
@@ -122,6 +119,7 @@ export const tanstackRouterConfig = defineConfig([
       "**/routes/**/_*",
     ],
     plugins: {
+      "check-file": checkFilePlugin,
       "react-refresh": reactRefresh,
     },
     rules: {
@@ -132,15 +130,14 @@ export const tanstackRouterConfig = defineConfig([
           "**/*.{jsx,tsx}": "KEBAB_CASE",
         },
         {
-          errorMessage:
-            'The filename "{{ target }}" does not match the "{{ pattern }}" pattern. See the README for details',
+          errorMessage: filenameErrorMessage,
         },
       ],
       "check-file/folder-naming-convention": [
         "error",
         {
-          // This regex allows for kebab-case, folders starting with underscore, and folders wrapped in parenthesis
-          // Folders starting with $ and using snake_case are also allowed
+          // Allows kebab-case, folders starting with `_` or `$`, folders
+          // wrapped in parentheses, and snake_case.
           "src/router/routes/\\{\\-$locale\\}/**/":
             "{\\(,_,\\$,[a-z]}*([a-z\\-\\_]){\\),_,[a-z]}",
         },
@@ -160,17 +157,16 @@ export const tanstackRouterConfig = defineConfig([
   // Disable filename conventions
   {
     files: [
-      // Disable filename conventions for routes
       "src/router/router.tsx",
       "src/router/routes/__root.tsx",
       // Redirect routes from the old app
-      "**/routes/**/\(redirect\)/**/*",
-      // Files starting with +layout are layout routes.
-      "**/routes/**/\+layout.tsx",
-      // Files starting with +page are index routes.
-      "**/routes/**/\+page.tsx",
+      "**/routes/**/(redirect)/**/*",
+      // Files named +layout are layout routes.
+      "**/routes/**/+layout.tsx",
+      // Files named +page are index routes.
+      "**/routes/**/+page.tsx",
       // Files starting with $ are parameter routes.
-      "**/routes/**/\$*.tsx",
+      "**/routes/**/$*.tsx",
     ],
     rules: {
       // check-file

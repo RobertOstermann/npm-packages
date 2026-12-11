@@ -2,59 +2,67 @@ import type { Linter } from "eslint";
 import { defineConfig } from "eslint/config";
 import tailwindPlugin from "eslint-plugin-better-tailwindcss";
 
-import { commonIgnores } from "../utilities/utilities.js";
+import { commonIgnores, tsFiles } from "../utilities/utilities.js";
 
-interface TailwindProps {
-  /** The entry point for the Tailwind CSS stylesheet. @default "src/styles/tailwind.css" */
+export interface TailwindConfigOptions {
+  /**
+   * Path to the Tailwind CSS v4 stylesheet.
+   * @defaultValue "src/styles/tailwind.css"
+   */
   entryPoint?: string;
-  /** The path to the Tailwind CSS configuration file. */
+  /** Path to the Tailwind CSS v3 config file (`tailwind.config.js`). */
   tailwindConfig?: string;
 }
 
 /**
- * ### Tailwind ESLint Configuration
+ * ### Tailwind ESLint configuration
  *
- * This configuration configures ESLint for use in project
- * with a Tailwind setup.
+ * Add-on for projects that use Tailwind CSS, through
+ * `eslint-plugin-better-tailwindcss`.
  *
- * This eslint config expects the tailwind stylesheet to be located at `src/styles/tailwind.css`.
- * The stylesheet or tailwind config can be customized.
+ * Expects the Tailwind stylesheet at `src/styles/tailwind.css`. Pass
+ * `entryPoint` (Tailwind v4) or `tailwindConfig` (Tailwind v3) to change it.
+ *
+ * Use it together with `baseConfig`. Requires
+ * `eslint-plugin-better-tailwindcss`.
  *
  * ### Usage
- * Create an `eslint.config.js` file in your project:
  *
  * ```js
+ * // eslint.config.js
  * import { defineConfig } from "eslint/config";
  *
- * import { baseConfig, tailwindConfig } from "@ostermann/eslint-config";
+ * import { baseConfig } from "@ostermann/eslint-config";
+ * import { tailwindConfig } from "@ostermann/eslint-config/tailwind";
  *
  * export default defineConfig({
- *   extends: [baseConfig, tailwindConfig({ entryPoint: "src/styles/tailwind.css" })],
+ *   extends: [
+ *     baseConfig,
+ *     tailwindConfig({ entryPoint: "src/styles/tailwind.css" }),
+ *   ],
  * });
  * ```
  *
- * @param props - Optional Tailwind configuration options.
+ * @param options - Where to find the Tailwind stylesheet or config.
  */
-export const tailwindConfig = (props?: TailwindProps): Linter.Config[] =>
+export const tailwindConfig = (
+  options: TailwindConfigOptions = {},
+): Linter.Config[] =>
   defineConfig([
     commonIgnores,
     {
-      files: ["**/*.ts", "**/*.tsx"],
+      files: tsFiles,
       plugins: {
         "better-tailwindcss": tailwindPlugin,
       },
       settings: {
-        react: {
-          version: "detect",
-        },
-        "better-tailwindcss": props ?? {
-          entryPoint: "src/styles/tailwind.css",
-        },
+        // Only default the v4 entry point when no v3 config is given.
+        "better-tailwindcss": options.tailwindConfig
+          ? options
+          : { entryPoint: "src/styles/tailwind.css", ...options },
       },
       languageOptions: {
         parserOptions: {
-          projectService: true,
-          tsconfigRootDir: import.meta.dirname,
           ecmaFeatures: {
             jsx: true,
           },

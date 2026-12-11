@@ -8,7 +8,7 @@
 # !.vscode/extensions.json
 
 ##################################################
-##################### client #####################
+##################### packages ###################
 ##################################################
 
 # dependencies
@@ -36,9 +36,9 @@ dist
 # misc
 .DS_Store
 .vs
-public/.DS_Store
-
-client/dev-dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# claude code
+.claude/settings.local.json

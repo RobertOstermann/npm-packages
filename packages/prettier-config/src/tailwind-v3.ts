@@ -12,7 +12,7 @@ import baseConfig from "./index.js";
  * - **Tailwind v3:**
  *   Ensure your project uses Tailwind version 3.
  * - **Tailwind config location:**
- *   By default, expects your Tailwind stylesheet at `./tailwind.config.js`.
+ *   By default, expects your Tailwind config file at `./tailwind.config.js`.
  *
  * ### Usage
  * In your project's `package.json`:
@@ -23,15 +23,20 @@ import baseConfig from "./index.js";
  * ```
  *
  * ### Customization
- * If you need to override any options (such as the Tailwind stylesheet path),
- * create a `prettier.config.js` file in your project and spread the frontend config:
+ * To override options (such as the Tailwind config path) or add plugins,
+ * create a `prettier.config.js` file in your project and spread this config.
+ *
+ * To add a plugin, spread `tailwindV3Config.plugins` so you keep the shared
+ * plugins. Put your plugin before them: `prettier-plugin-tailwindcss` must
+ * be the last plugin in the list.
  *
  * ```js
  * // prettier.config.js
- * import tailwindv3Config from "@ostermann/prettier-config/tailwind-v3";
+ * import tailwindV3Config from "@ostermann/prettier-config/tailwind-v3";
  *
  * export default {
- *   ...frontendConfig,
+ *   ...tailwindV3Config,
+ *   plugins: ["prettier-plugin-organize-imports", ...tailwindV3Config.plugins],
  *   // override as needed
  *   tailwindConfig: "./custom/path/to/tailwind.config.js",
  * };

@@ -3,45 +3,39 @@
   "compilerOptions": {
     "outDir": "dist",
     "target": "es2024",
-    "useDefineForClassFields": true,
-    "module": "es2020",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "lib": ["ES2024"],
 
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": false,
-    "verbatimModuleSyntax": true,
+    /* Emit */
     "noEmit": false,
     "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
 
     /* Linting */
     "strict": true,
     "allowJs": false,
     "skipLibCheck": true,
-    "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
-    "jsx": "react-jsx",
     "types": ["node"],
 
     /* Project Setup */
     "rootDir": "src",
-    "paths": {
-      "@/*": ["./src/*"]
-    },
 
     /* Plugins */
     "plugins": [
       /* Sort autocomplete suggestions */
       {
         "name": "ts-plugin-sort-import-suggestions",
-        "moveUpPatterns": ["@/", "\\.{1,2}/"], // Move local imports up
-        "moveDownPatterns": ["@radix-ui", "lucide-react"] // Move less used imports down
+        "moveUpPatterns": ["@/", "\\.{1,2}/"],
+        "moveDownPatterns": ["@radix-ui", "lucide-react"]
       }
     ]
   },
   "include": ["src"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist"]
 }

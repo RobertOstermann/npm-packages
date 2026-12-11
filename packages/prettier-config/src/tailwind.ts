@@ -23,8 +23,12 @@ import baseConfig from "./index.js";
  * ```
  *
  * ### Customization
- * If you need to override any options (such as the Tailwind stylesheet path),
- * create a `prettier.config.js` file in your project and spread the frontend config:
+ * To override options (such as the Tailwind stylesheet path) or add plugins,
+ * create a `prettier.config.js` file in your project and spread this config.
+ *
+ * To add a plugin, spread `tailwindConfig.plugins` so you keep the shared
+ * plugins. Put your plugin before them: `prettier-plugin-tailwindcss` must
+ * be the last plugin in the list.
  *
  * ```js
  * // prettier.config.js
@@ -32,6 +36,7 @@ import baseConfig from "./index.js";
  *
  * export default {
  *   ...tailwindConfig,
+ *   plugins: ["prettier-plugin-organize-imports", ...tailwindConfig.plugins],
  *   // override as needed
  *   tailwindStylesheet: "./custom/path/to/tailwind.css",
  * };

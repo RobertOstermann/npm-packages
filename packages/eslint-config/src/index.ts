@@ -1,5 +1,3 @@
-export * from "./config/base.js";
-export * from "./config/i18next.js";
-export * from "./config/react.js";
-export * from "./config/tailwind.js";
-export * from "./config/tanstack-router.js";
+// Add-on configs are published as subpath exports (for example,
+// `@ostermann/eslint-config/react`) so their plugins can be optional peers.
+export { baseConfig } from "./config/base.js";

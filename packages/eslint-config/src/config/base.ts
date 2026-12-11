@@ -1,38 +1,50 @@
 import eslint from "@eslint/js";
+import type { ESLint } from "eslint";
 import { defineConfig } from "eslint/config";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import checkFilePlugin from "eslint-plugin-check-file";
-import importPlugin from "eslint-plugin-import";
+import { importX } from "eslint-plugin-import-x";
 import noRelativeImportPaths from "eslint-plugin-no-relative-import-paths";
 import packageJsonPlugin from "eslint-plugin-package-json";
 import prettierPluginRecommended from "eslint-plugin-prettier/recommended";
 import simpleImportSortPlugin from "eslint-plugin-simple-import-sort";
+import globals from "globals";
 import tseslint from "typescript-eslint";
 
-import { commonIgnores } from "../utilities/utilities.js";
+import {
+  commonIgnores,
+  filenameErrorMessage,
+  jsTsFiles,
+  nodeFiles,
+  tsFiles,
+} from "../utilities/utilities.js";
 
 /**
- * ### Base ESLint Configuration
+ * ### Base ESLint configuration
  *
- * This configuration configures ESLint for use in a TypeScript project.
+ * Sets up ESLint for a TypeScript project: `@eslint/js` and
+ * `typescript-eslint` recommended rules, Prettier, import sorting and
+ * hygiene, file-naming conventions and `package.json` linting.
  *
- * This eslint config works well with a route alias setup in the `tsconfig.json` file.
+ * Every other config in this package is an add-on: use it together with
+ * `baseConfig`.
+ *
+ * Works best with an `@/*` path alias in `tsconfig.json`:
  *
  * ```json
  * {
  *   "compilerOptions": {
  *     "paths": {
  *       "@/*": ["./src/*"]
- *     },
+ *     }
  *   }
  * }
  * ```
  *
- * This eslint config expects shadcn components to be in the `src/components/shadcn` directory.
- *
  * ### Usage
- * Create an `eslint.config.js` file in your project:
  *
  * ```js
+ * // eslint.config.js
  * import { defineConfig } from "eslint/config";
  *
  * import { baseConfig } from "@ostermann/eslint-config";
@@ -54,18 +66,20 @@ export const baseConfig = defineConfig([
     ],
     files: ["**/package.json"],
     rules: {
+      // Apps are usually private and don't need a description.
+      "package-json/require-description": ["error", { ignorePrivate: true }],
       "package-json/require-files": "off",
       "package-json/require-sideEffects": "off",
     },
   },
   // Rules for all js/ts files
   {
-    files: ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
+    files: jsTsFiles,
     plugins: {
-      // @ts-ignore
-      "no-relative-import-paths": noRelativeImportPaths,
+      "no-relative-import-paths": noRelativeImportPaths as ESLint.Plugin,
       "simple-import-sort": simpleImportSortPlugin,
-      import: importPlugin,
+      // Registered as `import` so rule names match eslint-plugin-import.
+      import: importX as unknown as ESLint.Plugin,
     },
     languageOptions: {
       sourceType: "module",
@@ -88,26 +102,34 @@ export const baseConfig = defineConfig([
       "simple-import-sort/exports": "error",
     },
   },
+  // Node.js globals for config files and Node scripts
+  {
+    files: nodeFiles,
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    files: ["**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+    },
+  },
   // Rules for all ts files
   {
-    files: ["**/*.ts", "**/*.tsx"],
+    files: tsFiles,
     plugins: {
       "check-file": checkFilePlugin,
-      import: importPlugin,
     },
     extends: [tseslint.configs.eslintRecommended, tseslint.configs.recommended],
     settings: {
-      "import/resolver": {
-        typescript: {},
-      },
-      "import/parsers": {
-        "@typescript-eslint/parser": [".ts", ".tsx"],
-      },
+      "import-x/resolver-next": [createTypeScriptImportResolver()],
     },
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+        // Resolve tsconfig files from the consuming project, not this package.
+        tsconfigRootDir: process.cwd(),
       },
     },
     rules: {
@@ -122,7 +144,6 @@ export const baseConfig = defineConfig([
           fixStyle: "separate-type-imports",
         },
       ],
-      // "@typescript-eslint/consistent-type-definitions": "error",
       "@typescript-eslint/no-empty-object-type": "off",
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-non-null-assertion": "off",
@@ -135,8 +156,7 @@ export const baseConfig = defineConfig([
           "**/*.{js,ts}": "CAMEL_CASE",
         },
         {
-          errorMessage:
-            'The filename "{{ target }}" does not match the "{{ pattern }}" pattern. See the README for details',
+          errorMessage: filenameErrorMessage,
           ignoreMiddleExtensions: true,
         },
       ],
@@ -148,8 +168,6 @@ export const baseConfig = defineConfig([
           ignoreExternal: true,
         },
       ],
-      // tsdoc
-      "tsdoc/syntax": "off",
       // other
       eqeqeq: "error",
       "no-prototype-builtins": "off",
@@ -169,7 +187,13 @@ export const baseConfig = defineConfig([
   },
   // Allow default exports
   {
-    files: ["eslint.config.*", "src/types/global/**/*", "**/codegen/**/*"],
+    files: [
+      "**/eslint.config.*",
+      "**/prettier.config.*",
+      "**/vite.config.*",
+      "src/types/global/**/*",
+      "**/codegen/**/*",
+    ],
     rules: {
       // import
       "import/no-default-export": "off",

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run fix:*)",
+      "Bash(npm ls:*)",
+      "Bash(npm view:*)"
+    ],
+    "deny": ["Bash(npm publish:*)", "Bash(npm run publish-*)"]
+  }
+}

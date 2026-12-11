@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build, lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # `prepare` builds both packages.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  consumer:
+    name: Consumer install (ESLint ${{ matrix.eslint }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        eslint: ["9", "10"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Pack the packages
+        run: npm pack --workspaces --pack-destination "$RUNNER_TEMP/packs"
+      - name: Install them in a fresh project
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir consumer && cd consumer
+          cp -r "$GITHUB_WORKSPACE/test" .
+          cat > package.json <<'JSON'
+          {
+            "name": "consumer",
+            "private": true,
+            "type": "module"
+          }
+          JSON
+          npm install --no-audit --no-fund \
+            eslint@${{ matrix.eslint }} @eslint/js@${{ matrix.eslint }} \
+            "$RUNNER_TEMP"/packs/*.tgz \
+            @tanstack/eslint-plugin-query @tanstack/eslint-plugin-router \
+            eslint-plugin-better-tailwindcss eslint-plugin-i18next \
+            @eslint-react/eslint-plugin @stylistic/eslint-plugin \
+            eslint-plugin-react-hooks eslint-plugin-react-refresh \
+            prettier-plugin-tailwindcss
+      - name: Run the smoke tests against the installed packages
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          npx eslint --version
+          node --test test/smoke.test.js

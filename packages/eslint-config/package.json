@@ -1,6 +1,6 @@
 {
   "name": "@ostermann/eslint-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ESLint configurations",
   "keywords": [
     "eslint",
@@ -27,71 +27,114 @@
   "type": "module",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./i18next": {
+      "types": "./dist/config/i18next.d.ts",
+      "import": "./dist/config/i18next.js"
+    },
+    "./react": {
+      "types": "./dist/config/react.d.ts",
+      "import": "./dist/config/react.js"
+    },
+    "./tailwind": {
+      "types": "./dist/config/tailwind.d.ts",
+      "import": "./dist/config/tailwind.js"
+    },
+    "./tanstack-router": {
+      "types": "./dist/config/tanstack-router.d.ts",
+      "import": "./dist/config/tanstack-router.js"
     }
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
-    "build": "barrelize && rm -rf dist && tsc",
+    "build": "rm -rf dist && tsc",
     "fix": "eslint src --fix",
-    "preinstall": "npx only-allow npm",
     "lint": "eslint src",
     "prepublishOnly": "npm run build"
   },
+  "dependencies": {
+    "globals": "17.0.0"
+  },
   "devDependencies": {
+    "@eslint-react/eslint-plugin": "5.30.8",
     "@eslint/js": "10.0.1",
     "@stylistic/eslint-plugin": "5.10.0",
     "@tanstack/eslint-plugin-query": "5.102.5",
     "@tanstack/eslint-plugin-router": "1.162.0",
-    "barrelize": "1.9.2",
-    "eslint": "10.9.1",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.1.8",
-    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-better-tailwindcss": "4.7.0",
     "eslint-plugin-check-file": "3.3.2",
     "eslint-plugin-i18next": "6.1.5",
-    "eslint-plugin-import": "2.32.0",
-    "eslint-plugin-import-newlines": "2.0.0",
-    "eslint-plugin-no-relative-import-paths": "1.6.1",
+    "eslint-plugin-import-x": "4.20.0",
+    "eslint-plugin-no-relative-import-paths": "1.7.3",
     "eslint-plugin-package-json": "1.7.1",
     "eslint-plugin-prettier": "5.5.6",
-    "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.5",
     "eslint-plugin-simple-import-sort": "14.0.0",
-    "eslint-plugin-tsdoc": "0.5.2",
     "eslint-plugin-unused-imports": "4.4.1",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.68.0"
+    "typescript-eslint": "8.75.0"
   },
   "peerDependencies": {
-    "@eslint/js": ">= 10",
+    "@eslint-react/eslint-plugin": ">= 5",
+    "@eslint/js": "^9.22.0 || ^10.0.0",
     "@stylistic/eslint-plugin": ">= 5",
     "@tanstack/eslint-plugin-query": ">= 5",
     "@tanstack/eslint-plugin-router": ">= 1",
-    "eslint": ">= 10",
+    "eslint": "^9.22.0 || ^10.0.0",
     "eslint-config-prettier": ">= 10",
     "eslint-import-resolver-typescript": ">= 4",
     "eslint-plugin-better-tailwindcss": ">= 3",
     "eslint-plugin-check-file": ">= 3",
     "eslint-plugin-i18next": ">= 6",
-    "eslint-plugin-import": ">= 2",
-    "eslint-plugin-import-newlines": ">= 2",
-    "eslint-plugin-no-relative-import-paths": ">= 1",
+    "eslint-plugin-import-x": ">= 4",
+    "eslint-plugin-no-relative-import-paths": ">= 1.7.3",
     "eslint-plugin-package-json": ">= 1",
     "eslint-plugin-prettier": ">= 5",
-    "eslint-plugin-react": ">= 7",
     "eslint-plugin-react-hooks": ">= 7",
     "eslint-plugin-react-refresh": ">= 0.5",
     "eslint-plugin-simple-import-sort": ">= 12",
-    "eslint-plugin-tsdoc": ">= 0.4",
     "eslint-plugin-unused-imports": ">= 4",
     "typescript": ">= 5",
     "typescript-eslint": ">= 8"
+  },
+  "peerDependenciesMeta": {
+    "@eslint-react/eslint-plugin": {
+      "optional": true
+    },
+    "@stylistic/eslint-plugin": {
+      "optional": true
+    },
+    "@tanstack/eslint-plugin-query": {
+      "optional": true
+    },
+    "@tanstack/eslint-plugin-router": {
+      "optional": true
+    },
+    "eslint-plugin-better-tailwindcss": {
+      "optional": true
+    },
+    "eslint-plugin-i18next": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-react-refresh": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "publishConfig": {
     "access": "public"

@@ -1,6 +1,6 @@
 {
   "name": "@ostermann/prettier-config",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Prettier configurations",
   "keywords": [
     "config",
@@ -25,17 +25,27 @@
   ],
   "type": "module",
   "exports": {
-    ".": "./dist/index.js",
-    "./*": "./dist/*.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tailwind": {
+      "types": "./dist/tailwind.d.ts",
+      "import": "./dist/tailwind.js"
+    },
+    "./tailwind-v3": {
+      "types": "./dist/tailwind-v3.d.ts",
+      "import": "./dist/tailwind-v3.js"
+    }
   },
-  "types": "dist/index.d.ts",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
     "fix": "eslint src --fix",
-    "preinstall": "npx only-allow npm",
     "lint": "eslint src",
     "prepublishOnly": "npm run build",
     "ts:check": "tsc --skipLibCheck --noEmit"
@@ -51,6 +61,14 @@
     "prettier-plugin-ignored": ">= 1",
     "prettier-plugin-packagejson": ">= 3",
     "prettier-plugin-tailwindcss": ">= 0.7"
+  },
+  "peerDependenciesMeta": {
+    "prettier-plugin-tailwindcss": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
   },
   "publishConfig": {
     "access": "public"

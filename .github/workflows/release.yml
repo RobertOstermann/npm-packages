@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag named <package>-v<version> to publish that package, for example:
+#   git tag eslint-config-v0.2.0 && git push origin eslint-config-v0.2.0
+# Requires an NPM_TOKEN repository secret (an npm automation token).
+
+on:
+  push:
+    tags:
+      - "eslint-config-v*"
+      - "prettier-config-v*"
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Check the tag matches package.json
+        id: pkg
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          name="${tag%-v*}"
+          version="${tag##*-v}"
+          actual=$(node -p "require('./packages/${name}/package.json').version")
+          if [ "$actual" != "$version" ]; then
+            echo "Tag version $version doesn't match packages/${name}/package.json ($actual)" >&2
+            exit 1
+          fi
+          echo "workspace=@ostermann/${name}" >> "$GITHUB_OUTPUT"
+      - run: npm publish --workspace ${{ steps.pkg.outputs.workspace }} --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
