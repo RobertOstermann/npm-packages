@@ -39,7 +39,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Pack the packages
-        run: npm pack --workspaces --pack-destination "$RUNNER_TEMP/packs"
+        # npm pack doesn't create the destination folder.
+        run: |
+          mkdir -p "$RUNNER_TEMP/packs"
+          npm pack --workspaces --pack-destination "$RUNNER_TEMP/packs"
       - name: Install them in a fresh project
         working-directory: ${{ runner.temp }}
         run: |
